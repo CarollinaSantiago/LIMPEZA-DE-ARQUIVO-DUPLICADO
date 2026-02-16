@@ -1,0 +1,20 @@
+Pasta | Tamanho (GB)
+====================
+Users | 144.19
+Program Files (x86) | 64.27
+Windows | 31.68
+Program Files | 25.98
+ProgramData | 3.29
+adobeTemp | 3.04
+$Recycle.Bin | 0.09
+Riot Games | 0.07
+$SysReset | 0.00
+OneDriveTemp | 0.00
+Recovery | 0.00
+$WinREAgent | 0.00
+Arquivos de Programas | 0.00
+Config.Msi | 0.00
+Documents and Settings | 0.00
+inetpub | 0.00
+PerfLogs | 0.00
+System Volume Information | 0.00

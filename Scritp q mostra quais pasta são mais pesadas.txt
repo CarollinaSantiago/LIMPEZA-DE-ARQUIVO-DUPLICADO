@@ -1,0 +1,46 @@
+Codigo para entender quais são as pasta mais pesadas 
+
+import os
+
+# Caminho do SSD do sistema
+pasta_raiz = r"C:\\"
+
+# Lista para armazenar resultados
+resultado = []
+
+# Função para calcular tamanho de pasta
+def tamanho_pasta(caminho):
+    total = 0
+    for raiz, _, arquivos in os.walk(caminho):
+        for arquivo in arquivos:
+            try:
+                total += os.path.getsize(os.path.join(raiz, arquivo))
+            except Exception:
+                pass  # Ignora arquivos inacessíveis
+    return total
+
+print("🔄 Calculando tamanhos das pastas, isso pode demorar alguns minutos...")
+
+# Varredura das pastas do C:\
+for item in os.listdir(pasta_raiz):
+    caminho_item = os.path.join(pasta_raiz, item)
+    if os.path.isdir(caminho_item):
+        try:
+            tamanho = tamanho_pasta(caminho_item)
+            resultado.append((item, tamanho))
+            print(f"{item}: {tamanho / (1024**3):.2f} GB")
+        except Exception as e:
+            print(f"⚠️ Erro ao acessar {caminho_item}: {e}")
+
+# Ordena do maior para o menor
+resultado.sort(key=lambda x: x[1], reverse=True)
+
+# Salva em arquivo
+saida_txt = os.path.join(os.getcwd(), "uso_espaco_c.txt")
+with open(saida_txt, "w", encoding="utf-8") as f:
+    f.write("Pasta | Tamanho (GB)\n")
+    f.write("====================\n")
+    for nome, tamanho in resultado:
+        f.write(f"{nome} | {tamanho / (1024**3):.2f}\n")
+
+print(f"\n✅ Relatório gerado: {saida_txt}")

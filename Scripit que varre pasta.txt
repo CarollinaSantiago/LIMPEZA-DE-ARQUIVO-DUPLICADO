@@ -1,0 +1,94 @@
+Scripit que varre pasta, apaga arquivos duplicados, mostra o tempo em que isso vai levar e q tem pausa e retorno
+ESC → pausa o processo.
+
+/ → retoma o processo.
+
+import os
+import hashlib
+import time
+from send2trash import send2trash
+import threading
+import keyboard  # pip install keyboard
+
+# Caminho da pasta raiz (pode ser o disco inteiro, ex: "C:\\")
+pasta = r"E:\PROFISSIONAL\RAYMUNDO DA FONTE\Arquivos base"
+
+# Controle de pausa
+pause_flag = False
+
+def listener_teclado():
+    global pause_flag
+    while True:
+        if keyboard.is_pressed("esc"):
+            pause_flag = True
+            print("\n⏸️ Processo pausado. Pressione '/' para continuar.")
+            time.sleep(1)  # evita múltiplas capturas
+        elif keyboard.is_pressed("/"):
+            if pause_flag:
+                pause_flag = False
+                print("\n▶️ Processo retomado.")
+                time.sleep(1)
+
+# Thread para listener do teclado
+threading.Thread(target=listener_teclado, daemon=True).start()
+
+# Função para calcular hash MD5
+def hash_arquivo(caminho, bloco=65536):
+    h = hashlib.md5()
+    with open(caminho, "rb") as f:
+        for parte in iter(lambda: f.read(bloco), b""):
+            h.update(parte)
+    return h.hexdigest()
+
+# Dicionário de hashes e lista de duplicados
+hashes = {}
+duplicados = []
+arquivos_processados = 0
+tempo_inicio_total = time.time()
+ultimo_feedback = time.time()
+
+# Contar arquivos totais para estimativa (pode demorar em discos grandes)
+print("🔄 Contando arquivos para estimativa de tempo...")
+total_arquivos = sum(len(arquivos) for _, _, arquivos in os.walk(pasta))
+print(f"✅ Total estimado de arquivos: {total_arquivos}")
+
+# Varredura de arquivos
+for raiz, _, arquivos in os.walk(pasta):
+    for arquivo in arquivos:
+        while pause_flag:
+            time.sleep(1)  # espera enquanto pausado
+
+        caminho_arquivo = os.path.join(raiz, arquivo)
+        try:
+            h = hash_arquivo(caminho_arquivo)
+            if h in hashes:
+                duplicados.append((caminho_arquivo, hashes[h]))
+                send2trash(caminho_arquivo)
+                print(f"🗑️ Arquivo movido para Lixeira: {caminho_arquivo} (mantido: {hashes[h]})")
+            else:
+                hashes[h] = caminho_arquivo
+        except Exception as e:
+            print(f"⚠️ Erro ao processar {caminho_arquivo}: {e}")
+
+        arquivos_processados += 1
+
+        # Feedback a cada 1 minuto
+        if time.time() - ultimo_feedback >= 60:
+            tempo_decorrido = time.time() - tempo_inicio_total
+            # Estimativa de tempo restante
+            if arquivos_processados > 0:
+                tempo_por_arquivo = tempo_decorrido / arquivos_processados
+                arquivos_restantes = total_arquivos - arquivos_processados
+                tempo_restante = arquivos_restantes * tempo_por_arquivo
+                minutos_restante = int(tempo_restante // 60)
+                segundos_restante = int(tempo_restante % 60)
+            else:
+                minutos_restante = segundos_restante = 0
+
+            print(f"\n⏱️ Progresso: {arquivos_processados}/{total_arquivos} arquivos processados.")
+            print(f"⏳ Estimativa de tempo restante: {minutos_restante}m {segundos_restante}s")
+            ultimo_feedback = time.time()
+
+print("\n✅ Processo concluído!")
+print(f"Total de arquivos processados: {arquivos_processados}")
+print(f"Duplicados movidos para Lixeira: {len(duplicados)}")

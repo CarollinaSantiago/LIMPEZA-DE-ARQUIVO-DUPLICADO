@@ -1,0 +1,46 @@
+Relatorios de pasta grande 
+
+import os
+
+# Caminho da pasta Users
+pasta_raiz = r"C:\Users"
+
+# Lista para armazenar resultados
+resultado = []
+
+# Função para calcular tamanho de pasta
+def tamanho_pasta(caminho):
+    total = 0
+    for raiz, _, arquivos in os.walk(caminho):
+        for arquivo in arquivos:
+            try:
+                total += os.path.getsize(os.path.join(raiz, arquivo))
+            except Exception:
+                pass
+    return total
+
+print("🔄 Calculando tamanhos dentro de C:\\Users...")
+
+# Varredura das subpastas dentro de Users
+for item in os.listdir(pasta_raiz):
+    caminho_item = os.path.join(pasta_raiz, item)
+    if os.path.isdir(caminho_item):
+        try:
+            tamanho = tamanho_pasta(caminho_item)
+            resultado.append((item, tamanho))
+            print(f"{item}: {tamanho / (1024**3):.2f} GB")
+        except Exception as e:
+            print(f"⚠️ Erro ao acessar {caminho_item}: {e}")
+
+# Ordena do maior para o menor
+resultado.sort(key=lambda x: x[1], reverse=True)
+
+# Salva em arquivo
+saida_txt = os.path.join(os.getcwd(), "uso_espaco_users.txt")
+with open(saida_txt, "w", encoding="utf-8") as f:
+    f.write("Subpasta | Tamanho (GB)\n")
+    f.write("=====================\n")
+    for nome, tamanho in resultado:
+        f.write(f"{nome} | {tamanho / (1024**3):.2f}\n")
+
+print(f"\n✅ Relatório gerado: {saida_txt}")
